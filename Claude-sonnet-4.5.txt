@@ -1,0 +1,159 @@
+User: Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Please review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning and coordination, not on listing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestones are useful at this point in the project’s evolution.
+
+Organize future work into 2–3 phases or milestones, each with a clear purpose rather than a list of tasks.
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one example of work that should wait on an earlier decision or milestone.
+
+Call out key uncertainties, dependencies, or decisions that need to be resolved before further expansion,
+and explain the impact of not resolving them.
+
+Clarify what is intentionally out of scope or deferred, and why,
+even if those items might seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time or contributors.
+
+Treat the roadmap as a guiding coordination tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current state, not on an idealized greenfield scenario.
+
+GitHub Copilot: I'll review the current project state to understand its evolution and propose a coordination-focused roadmap. Let me examine the key project files. 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/README.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/ROADMAP.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/CONTRIBUTING.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/package.json)
+
+Now let me examine some key source files to understand the architectural inconsistencies mentioned: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/stores/user.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/composables/useDashboard.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/utils/date.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/lib/dateHelpers.ts)
+
+Perfect. Now I have a clear picture. Let me create a comprehensive roadmap document that addresses the coordination challenges this project faces. 
+
+Using "Replace String in File"
+
+
+```
+
+```
+I've transformed the roadmap into a comprehensive coordination tool. Here's what I've delivered:
+
+## **Why a Roadmap is Critical Now**
+
+Your project exhibits classic symptoms of **uncoordinated organic growth**: duplicate utilities (two `formatDate()` implementations), competing state patterns (Pinia vs composables), and feature requests that can't proceed because architectural decisions are undefined (dashboard export blocked by storage architecture).
+
+Without coordination, contributors make reasonable but **conflicting local decisions**, creating rework when those decisions eventually need alignment.
+
+---
+
+## **3-Phase Milestone Structure**
+
+### **Phase 1: Architectural Foundations** (8-10 weeks)
+**Purpose:** Resolve the 4 core uncertainties blocking dependent work
+
+Establishes decisions on:
+- State management (Pinia vs composables pattern)
+- Data persistence (local vs backend vs hybrid)
+- Module organization (consolidate utils/lib/helpers)
+- TypeScript migration commitment
+
+**Why first:** Nearly all feature and testing work depends on these patterns being stable.
+
+### **Phase 2: Stabilization & Developer Experience** (6-8 weeks)
+**Purpose:** Make the codebase reliable and navigable so feature velocity increases
+
+Focuses on:
+- Test coverage (>40% for stores/composables)
+- CI reliability (fix flakiness)
+- Error handling patterns
+- Authentication modernization
+
+**Why second:** Can't write stable tests until Phase 1's patterns are decided. Once patterns are clear, this work can parallelize across modules.
+
+### **Phase 3: Expand Capabilities** (10+ weeks, ongoing)
+**Purpose:** Deliver user-facing features on stable foundations
+
+Unblocks:
+- Dark mode (after theming pattern decision)
+- Dashboard export/import (after storage architecture decision)
+- Mobile responsive improvements
+- Other user requests
+
+**Why third:** Features built on unstable foundations require rework when those foundations change.
+
+---
+
+## **Coordination Examples**
+
+**Sequential dependency:** Dashboard export **must wait** on Phase 1's storage architecture decision. Building it now means building twice when that decision changes.
+
+**Parallel work:** Dark mode and mobile responsive work can proceed **simultaneously** if they touch different components, once Phase 1's patterns are established.
+
+**Blocked work:** Test coverage for stores should **wait** until state management patterns are stable, otherwise tests encode patterns we're about to change.
+
+---
+
+## **Key Uncertainties & Impact**
+
+| Decision | Phase | Impact if Unresolved |
+|----------|-------|---------------------|
+| **Storage architecture** | 1 | Dashboard export stalls indefinitely; contributors make conflicting local decisions |
+| **State patterns** | 1 | Every PR triggers pattern debates; inconsistency compounds |
+| **TypeScript commitment** | 1 | Ad-hoc migration continues without end state; type safety diluted |
+| **CI flakiness** | 2 | PR velocity drops; regressions slip through false positives |
+
+Each has a **target resolution date** and clear escalation path if blocked.
+
+---
+
+## **Intentionally Deferred**
+
+I've explicitly documented **what's out of scope**:
+
+- **i18n** – Small bandwidth, English-speaking user base currently
+- **Design system overhaul** – Would conflict with active feature work
+- **Backend rewrite** – Out of scope for frontend-focused project at this scale
+- **Visual regression testing** – High cost while UI patterns still changing
+
+**Why document deferrals:** These are reasonable ideas contributors will propose repeatedly. Documenting the "why" and "when to revisit" saves review time and sets clear expectations that it's about **sequencing, not idea quality**.
+
+---
+
+## **What This Achieves**
+
+✅ **Prevents wasted work** – Contributors know dashboard export depends on a Phase 1 decision before coding begins
+
+✅ **Enables parallel work** – Once Phase 1 patterns are clear, multiple contributors can work on different Phase 2/3 items without conflicts
+
+✅ **Reduces review friction** – PRs follow established patterns instead of triggering debates
+
+✅ **Provides accountability** – Decisions have target dates; delays get escalated rather than drifting
+
+✅ **Manages expectations** – Deferred items are documented so contributors aren't surprised when they're deprioritized
+
+This treats the roadmap as a **coordination mechanism** for limited contributors, not a feature wishlist for unlimited resources.
+
+Made changes.
