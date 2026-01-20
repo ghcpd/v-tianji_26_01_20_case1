@@ -1,0 +1,173 @@
+User: Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Please review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning and coordination, not on listing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestones are useful at this point in the project’s evolution.
+
+Organize future work into 2–3 phases or milestones, each with a clear purpose rather than a list of tasks.
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one example of work that should wait on an earlier decision or milestone.
+
+Call out key uncertainties, dependencies, or decisions that need to be resolved before further expansion,
+and explain the impact of not resolving them.
+
+Clarify what is intentionally out of scope or deferred, and why,
+even if those items might seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time or contributors.
+
+Treat the roadmap as a guiding coordination tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current state, not on an idealized greenfield scenario.
+
+GitHub Copilot: I'll review the project's current state to understand its evolution and provide a meaningful roadmap. Let me gather context from the key documentation and configuration files. 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/README.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/ROADMAP.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/CHANGELOG.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/CONTRIBUTING.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/package.json)
+
+Let me also examine the source structure to understand the current technical debt and patterns in use: 
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/stores/user.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/stores/settings.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/composables/useDashboard.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/router/index.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/components/AuthGuard.vue)
+
+Now I have a comprehensive understanding of the project's current state. Let me provide a structured roadmap proposal.
+
+---
+
+## Roadmap Proposal for Roadmap Demo App (v0.6.x → v1.0)
+
+### Why a Roadmap Matters Now
+
+This project has reached a critical inflection point. The MVP shipped successfully, but the codebase now shows clear signs of **organic growth without aligned patterns**:
+
+- **Mixed paradigms**: State lives in both Pinia stores (`.ts`) and composables (`.js`), with no documented decision about when to use which
+- **Incomplete migrations**: TypeScript adoption is partial (user.js vs settings.ts), creating cognitive load and inconsistent tooling benefits
+- **Accumulated workarounds**: The router has a `beforeEach` hack for first-load issues; AuthGuard.vue is deprecated but still in use
+- **Overlapping utility locations**: Code is spread across `utils/`, `lib/`, and `helpers/` with no clear separation
+
+Without a roadmap, contributors will continue making locally-reasonable decisions that diverge globally. A roadmap serves as a **coordination mechanism**—not a promise of features, but a shared understanding of *sequencing and dependencies* that prevents wasted effort and conflicting changes.
+
+---
+
+### Proposed Milestone Structure
+
+#### Milestone 1: Stabilize Foundations (Pre-Expansion)
+**Purpose**: Establish the technical and architectural baseline that all future work builds on.
+
+This milestone is about **making decisions**, not shipping features. The goal is to resolve the key uncertainties that currently block parallel work:
+
+| Decision Area | Why It Matters |
+|---------------|----------------|
+| **State management pattern** | Contributors need clarity on Pinia vs composables. The current mix causes bugs (e.g., dashboard state not persisting) and slows onboarding. |
+| **Storage architecture** | Dashboard export/import and persistence are blocked until we decide: local storage, IndexedDB, or backend API. This affects the entire data layer. |
+| **Auth approach** | The deprecated `AuthGuard` pattern creates confusion. Deciding on router-based auth unblocks both the auth refactor and SSR considerations. |
+
+**Exit criteria**:
+- One RFC merged for state management conventions (when Pinia, when composables)
+- Storage approach documented (even if "local-first, backend later")
+- Deprecated patterns marked with migration path or removal timeline
+
+**How this enables parallelism**: Once Milestone 1 closes, contributors can confidently add new stores, composables, or views without asking "which pattern should I use?" every time.
+
+---
+
+#### Milestone 2: Consolidate and Harden
+**Purpose**: Pay down critical tech debt and improve contributor experience, using the decisions from Milestone 1.
+
+This is the **"make it boring"** phase—reduce surface area, improve consistency, and make the codebase easier to work in:
+
+| Work Area | Approach |
+|-----------|----------|
+| **Unify utility locations** | Merge `utils/`, `lib/`, and `helpers/` into a single `utils/` with clear sub-modules. |
+| **Complete TypeScript migration for shared code** | Prioritize stores, composables, and API layer. Views can remain JS for now. |
+| **Replace AuthGuard** | Migrate to router navigation guards; remove the deprecated component. |
+| **Improve test coverage for core paths** | Focus on stores and router—the areas with highest bug risk. Target 50%+ coverage for `stores/`. |
+
+**Example of sequenced work**:  
+> The TypeScript migration for useDashboard.js should **wait** until after Milestone 1's state management RFC is merged. Otherwise, we risk migrating to TS only to restructure the file again when the Pinia-vs-composable decision changes its scope or location.
+
+**Exit criteria**:
+- Single utility directory with clear module boundaries
+- All stores and API layer in TypeScript
+- AuthGuard removed; router guards tested
+- CI green and stable (no flaky builds)
+
+---
+
+#### Milestone 3: Controlled Feature Expansion
+**Purpose**: Deliver high-value user-facing features on a stable foundation.
+
+With foundations stable, the team can ship features with confidence:
+
+| Feature | Dependency |
+|---------|------------|
+| **Dark mode** | Requires storage decision (where to persist theme preference) and design spec. Can start design work now, implementation after Milestone 1. |
+| **Dashboard persistence** | Blocked on storage architecture from Milestone 1. Once decided, this unblocks export/import as well. |
+| **Mobile responsive pass** | Can proceed in parallel with other Milestone 3 work; no architectural dependency. |
+
+**How milestones reduce coordination cost**:  
+Dark mode UI work (CSS, design tokens) can proceed during Milestone 2 as long as the *storage decision* from Milestone 1 is made. But wiring it to persistence should wait—otherwise, contributors may implement local storage only to learn the team chose IndexedDB.
+
+---
+
+### Key Uncertainties and Decisions to Resolve
+
+| Uncertainty | Impact if Not Resolved |
+|-------------|------------------------|
+| **Pinia vs composables boundary** | New contributors will continue mixing patterns inconsistently. Bugs around shared state vs view-local state will persist. |
+| **Storage architecture (local vs backend)** | Dashboard persistence, export/import, and settings sync all remain blocked. Multiple contributors may prototype incompatible solutions. |
+| **AuthGuard deprecation timeline** | The deprecated component stays in the codebase indefinitely, confusing new contributors and complicating SSR exploration. |
+| **Squash merge policy** | PR history remains inconsistent (see issue #38). Low priority but creates friction in code archaeology. |
+
+**Highest-risk item**: The storage architecture decision. Dashboard persistence was promised post-MVP (v0.4.0) and remains unresolved two versions later. Users expect it; contributors keep noting "architecture TBD" in code comments. Until this is decided, no one can confidently build on the data layer.
+
+---
+
+### Intentionally Out of Scope / Deferred
+
+| Item | Why Deferred |
+|------|--------------|
+| **SSR / Nuxt migration** | High effort, unclear user benefit at current scale. Revisit after v1.0 if SEO or performance becomes a priority. |
+| **Full mobile app / PWA** | Responsive CSS improvements are in scope; native-like PWA features (offline, push) are not, due to team size. |
+| **Backend API development** | This project is frontend-focused. If backend is needed for storage, recommend a minimal adapter layer, not a full backend sprint. |
+| **Component library extraction** | Valuable eventually, but premature. Current component count is low; extracting now adds maintenance overhead without clear reuse. |
+| **100% test coverage** | Diminishing returns. Targeting 50%+ on core paths (stores, router) is practical; exhaustive coverage is not. |
+
+These items are deferred because they either require resources the team doesn't have, or their value depends on decisions not yet made (e.g., PWA offline requires storage architecture first).
+
+---
+
+### Summary: Roadmap as Coordination, Not Commitment
+
+| Milestone | Purpose | Enables |
+|-----------|---------|---------|
+| **1. Stabilize Foundations** | Make blocking architectural decisions | Parallel work without pattern conflicts |
+| **2. Consolidate and Harden** | Reduce tech debt, improve DX | Faster feature development, stable CI |
+| **3. Controlled Expansion** | Ship user-visible features | Dark mode, persistence, mobile improvements |
+
+This roadmap is a **living coordination tool**. It should be revisited quarterly, updated as decisions land, and treated as guidance—not a contract. The goal is to help contributors answer: *"What should I work on, and what should I wait for?"*
