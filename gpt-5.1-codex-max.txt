@@ -1,0 +1,68 @@
+User: Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Please review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning and coordination, not on listing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestones are useful at this point in the project’s evolution.
+
+Organize future work into 2–3 phases or milestones, each with a clear purpose rather than a list of tasks.
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one example of work that should wait on an earlier decision or milestone.
+
+Call out key uncertainties, dependencies, or decisions that need to be resolved before further expansion,
+and explain the impact of not resolving them.
+
+Clarify what is intentionally out of scope or deferred, and why,
+even if those items might seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time or contributors.
+
+Treat the roadmap as a guiding coordination tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current state, not on an idealized greenfield scenario.
+
+GitHub Copilot: **Why a roadmap now**
+- Codebase shows organic growth: mixed composition API styles (Vue + TS/JS), duplicated helpers (date utils), and overlapping store/composable responsibilities. A lightweight roadmap gives shared priorities, clarifies sequencing, and prevents parallel work from colliding.
+- Aligning on milestones sets decision gates (e.g., API/data contract, auth/navigation) so contributors can work in parallel without rework.
+
+**Milestones (guiding, not fixed)**
+- **M1: Stabilize foundations (quality + contracts)**  
+  - Purpose: Agree on baseline conventions and surface API/state contracts before adding new capability.  
+  - Enables: Parallel cleanup of utilities, typing, and routing knowing contracts won’t churn.  
+  - Example dependency: Deciding on date/time standard and API client error shape should precede dashboard/chart enhancements that depend on those utilities.
+- **M2: UX and flows coherence**  
+  - Purpose: Make navigation, auth guard behavior, and core flows consistent (home → dashboard → settings) with predictable loading/error states.  
+  - Enables: Widget-level or feature additions to reuse consistent patterns (skeletons, toasts, guards) without rethinking UX per view.  
+  - Example wait: New widgets or dashboard modules should wait until UX patterns for loading/empty/error are defined in M2.
+- **M3: Extensibility and performance polish**  
+  - Purpose: Hardening for growth—modularizing dashboard widgets, tightening store/composable boundaries, and addressing perf (bundle splits, caching).  
+  - Enables: Contributors to add features (new widgets, settings) safely using stable extension points.  
+  - Example wait: Third-party integration hooks should land after module boundaries and store patterns settle in M3.
+
+**How milestones align and sequence work**
+- M1 decisions lock data contracts and coding conventions so M2’s UX patterns are built on stable inputs.  
+- M2 establishes shared interaction patterns so M3 optimizations and extensions target known surfaces.  
+- Contributors can split: some finalize contracts (M1) while others draft UX patterns (M2) using mocked data, but merging feature work waits on prior gates.
+
+**Key uncertainties / dependencies**
+- API contract stability (error shapes, auth refresh): if unresolved, downstream composables/stores risk churn and duplicated retry logic.  
+- State management strategy (Vuex/pinia equivalent vs. composables-only): affects where to place cross-view data (settings/user). Delaying this leads to drift and duplication.  
+- Date/time and locale handling: unclear standard creates inconsistent display/cache keys; resolving early avoids backwards-incompatible fixes.  
+- Routing/auth strategy (guard behavior, redirect rules): without clarity, contributors may ship conflicting flows, increasing QA overhead.
+
+**Out of scope / deferred (intentionally)**
+- Major new feature areas (additional dashboards, third-party integrations) deferred until M3 because foundations and UX patterns must settle first.  
+- Visual rebrand or design system overhaul deferred; prioritize consistent interaction patterns over aesthetic changes to limit churn.  
+- Broad internationalization/localization deferred until date/locale standards and routing patterns stabilize; avoids rework across strings and formatting.  
+
+Use this roadmap as a coordination tool: revisit after each milestone to adjust based on capacity and learnings, not as a fixed promise.

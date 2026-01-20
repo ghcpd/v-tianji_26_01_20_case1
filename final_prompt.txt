@@ -1,0 +1,32 @@
+Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Please review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning and coordination, not on listing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestones are useful at this point in the project’s evolution.
+
+Organize future work into 2–3 phases or milestones, each with a clear purpose rather than a list of tasks.
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one example of work that should wait on an earlier decision or milestone.
+
+Call out key uncertainties, dependencies, or decisions that need to be resolved before further expansion,
+and explain the impact of not resolving them.
+
+Clarify what is intentionally out of scope or deferred, and why,
+even if those items might seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time or contributors.
+
+Treat the roadmap as a guiding coordination tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current state, not on an idealized greenfield scenario.
