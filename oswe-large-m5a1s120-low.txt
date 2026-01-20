@@ -1,0 +1,135 @@
+User: Prompt
+
+You are maintaining an existing open-source frontend application that is functional, but has evolved organically as contributors add features over time.
+
+The project works, but patterns, priorities, and assumptions have not been fully aligned across contributors. Some contributors are working on overlapping areas, and recent changes are not all moving in the same direction.
+
+Please review the current state of the project and propose a high-level roadmap and milestone structure to guide future development.
+
+Focus on planning and coordination, not on listing specific features.
+
+In your response, please:
+
+Explain why a roadmap or milestones are useful at this point in the project’s evolution.
+
+Organize future work into 2–3 phases or milestones, each with a clear purpose rather than a list of tasks.
+
+Describe how these milestones help contributors align decisions, sequence work, or work in parallel,
+including at least one example of work that should wait on an earlier decision or milestone.
+
+Call out key uncertainties, dependencies, or decisions that need to be resolved before further expansion,
+and explain the impact of not resolving them.
+
+Clarify what is intentionally out of scope or deferred, and why,
+even if those items might seem valuable or are frequently requested.
+
+Constraints:
+
+Do not assume unlimited time or contributors.
+
+Treat the roadmap as a guiding coordination tool, not a fixed or final commitment.
+
+Base your roadmap on the project’s current state, not on an idealized greenfield scenario.
+
+GitHub Copilot: Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/package.json)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/README.md)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/router/index.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/stores/user.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/stores/settings.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/composables/useDashboard.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/composables/useApi.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/components/AuthGuard.vue)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/components/WidgetList.vue)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/views/DashboardView.vue)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/views/HomeView.vue)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/views/SettingsView.vue)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/utils/date.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/lib/dateHelpers.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/helpers/parseQuery.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/lib/api.ts)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/App.vue)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/src/main.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/tests/composables/useDashboard.spec.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/tests/stores/user.spec.js)
+
+Read [](file:///c%3A/Users/v-tianji/Desktop/ghcpd/v-tianji_26_01_20_case1/tests/utils/date.spec.js)
+
+## 🎯 Why a roadmap now?
+
+- ✅ **Divergent patterns are emerging**: State lives in both Pinia (user.js, settings.ts) and composables (useDashboard.js); utilities are duplicated (date.js vs dateHelpers.ts vs parseQuery.js); auth is split between router hacks and a deprecated component (AuthGuard.vue).
+- ✅ **Recent fixes are patchy**: Router guard workaround in index.js, mock API in useApi.ts, and placeholder api.ts show we’re layering quick fixes without shared decisions.
+- ✅ **Partial migrations stall**: TypeScript is mixed-in but not enforced; dark mode is referenced but not wired; error handling is inconsistent. Without alignment, contributions re-open the same decisions.
+- 💡 A **lightweight roadmap** keeps contributors coordinated, sequences foundational decisions, and clarifies what to defer—without locking us into a rigid plan.
+
+---
+
+## 🛤️ High-Level Milestones (guiding, not rigid)
+
+| Milestone | Purpose (not task list) | Key Alignments & Dependencies | Parallelizable Streams |
+|-----------|-------------------------|------------------------------|------------------------|
+| **M1 — Align Foundations**<br/>*(Architecture & governance guardrails)* | Establish shared patterns for state, API, typing, and utilities so new work doesn’t deepen divergence. | - **State model**: Decide Pinia-first vs composable-first (incl. auth split from `useUserStore`).<br/>- **API layer**: Canonical client (api.ts) + error handling contract for useApi.ts consumers.<br/>- **Modules layout**: Consolidate `utils/` vs `lib/` vs `helpers/` and mark AuthGuard.vue removal plan.<br/>- **Typing stance**: Define TS adoption boundary (what stays JS, how to type composables). | - Draft state conventions & migration checklist.<br/>- Define API error surface + retry/cancellation policy.<br/>- Propose directory conventions + deprecation path for legacy folders. |
+| **M2 — Stabilize Experience**<br/>*(User-facing reliability & theming)* | Make the existing surfaces consistent and resilient before adding scope: theming (dark/system), error UX, and persistence decisions. | - **Theming tokens**: Choose theme application hook in `settings` store (`setTheme`) and document DOM application strategy.<br/>- **Error UX**: Standardize loading/error states across views (Dashboard, Settings) using the API contract from M1.<br/>- **Persistence decision**: Local vs remote storage for dashboards (`useDashboard`) blocked on API/storage decision from M1. | - Implement design tokens + theme application shim.<br/>- Add consistent error/loading patterns to DashboardView.vue & SettingsView.vue using the M1 API contract.<br/>- Write migration notes for dashboard persistence once the storage decision is made. |
+| **M3 — Extend Capabilities Carefully**<br/>*(Selective feature growth with guardrails)* | Add high-requested capabilities only after foundations are in place (e.g., dashboard export/import, responsive polish), ensuring they reuse aligned patterns. | - **Export/import** depends on persistence/store shape decided in M2.<br/>- **Responsive redesign** depends on finalized design tokens/themes from M2.<br/>- **Auth routing** cleanup depends on pinning router guard strategy (M1) so AuthGuard.vue can be removed safely. | - Implement export/import using the canonical API & persistence path.<br/>- Responsive pass leveraging theme tokens.<br/>- Remove deprecated AuthGuard once route-level auth is stable. |
+
+> 🔒 **Example dependency**: Dashboard persistence (**M2**) must wait for the **API/storage strategy** decision in **M1**. Otherwise we risk reworking data shapes and error handling across `useDashboard` and any backend integration.
+
+---
+
+## ⚠️ Key Uncertainties & Decisions to Resolve
+
+- **State architecture**: Pinia-only vs hybrid composables.  
+  > Impact: Without this, auth splitting from `useUserStore` and dashboard persistence will fork patterns again.
+
+- **API layer contract** (api.ts vs useApi.ts): error shapes, retry, cancellation, and mocking.  
+  > Impact: Inconsistent error handling across views; tests stay brittle or absent.
+
+- **Module boundaries** (`utils/`, `lib/`, `helpers/`): a single canonical location and deprecation plan.  
+  > Impact: Duplicate helpers (`formatDate`) persist; contributors guess folder placement.
+
+- **Typing policy**: How far to push TypeScript now; how to type existing JS composables.  
+  > Impact: Mixed TS/JS stalls tooling and discourages contributions that need types.
+
+- **Theming application**: Deciding how `setTheme` affects DOM/CSS variables.  
+  > Impact: Dark mode continues to be requested but remains half-implemented.
+
+- **Persistence scope**: Local-only vs backend-backed dashboards.  
+  > Impact: Export/import feature design depends on data model stability.
+
+---
+
+## 🧭 Out of Scope / Deferred (on purpose)
+
+- 🚫 **Net-new complex features** (e.g., advanced analytics widgets, multi-tenant auth) — deferred until M3, to avoid building atop unsettled foundations.
+- 🚫 **Full design system build-out** — limit to pragmatic tokens/theme variables in M2; a full component library is deferred to keep focus on alignment.
+- 🚫 **SSR/SEO work** — deprioritized given current SPA scope and small team; revisit if product direction changes.
+- 🚫 **CI/CD overhauls or coverage targets** — keep tests lightweight; add coverage opportunistically tied to milestones rather than pursuing a numeric goal immediately.
+- 🚫 **Mobile-first redesign** — conduct a responsive polish aligned with M2 theming; full mobile design system is deferred.
+
+---
+
+## 🔐 How the milestones align contributors
+
+- **Decision-first**: M1 front-loads architectural choices so later contributions don’t re-litigate patterns.
+- **Sequenced risk**: M2 tackles user-facing reliability (theme, errors, persistence) only after contracts exist.
+- **Parallel lanes**: Within each milestone, contributors can split across state/API/doc streams (M1) or theming/error UX/responsive tweaks (M2) without stepping on each other.
+
+> 💡 Treat this roadmap as a **coordination tool**—review at each minor release (e.g., `v0.7.x`) and adjust based on capacity and learnings.
